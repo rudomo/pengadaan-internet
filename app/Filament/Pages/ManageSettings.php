@@ -5,7 +5,6 @@ namespace App\Filament\Pages;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
@@ -23,15 +22,16 @@ class ManageSettings extends Page
 
     public ?array $data = [];
 
+    protected const FIELDS = ['closes_at'];
+
     public function mount(): void
     {
-        $this->form->fill(Setting::current()->only(['home_intro', 'closes_at']));
+        $this->form->fill(Setting::current()->only(static::FIELDS));
     }
 
     public function form(Schema $schema): Schema
     {
         return $schema->statePath('data')->components([
-            Textarea::make('home_intro')->label('Teks pembuka beranda')->rows(4)->maxLength(2000),
             DateTimePicker::make('closes_at')->label('Batas waktu market sounding (WIB)')->seconds(false)
                 ->helperText('Kosongkan jika belum ada batas waktu.'),
         ]);

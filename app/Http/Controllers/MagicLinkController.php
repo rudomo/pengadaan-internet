@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\MagicLinkMail;
 use App\Models\LoginToken;
 use App\Models\Participant;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -60,7 +61,7 @@ class MagicLinkController extends Controller
         Auth::guard('participant')->login(Participant::firstOrCreate(['email' => $email]));
         $request->session()->regenerate();
 
-        return redirect('/market-sounding');
+        return redirect(Setting::current()->show_market_sounding ? '/market-sounding' : '/');
     }
 
     public function logout(Request $request)

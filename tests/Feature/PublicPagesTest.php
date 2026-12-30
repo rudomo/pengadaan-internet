@@ -70,4 +70,83 @@ class PublicPagesTest extends TestCase
             ->has('items', 3)
             ->where('items.0.title', '11'));
     }
+
+    public function test_home_shows_overview_and_scope_lines(): void
+    {
+        $this->get('/')->assertInertia(fn ($p) => $p
+            ->where('overview', fn (string $text) => str_contains($text, 'mini kompetisi'))
+            ->has('scope', 5));
+
+        Setting::current()->update(['overview' => 'Baru', 'scope' => "* Satu\r\n\r\n- Dua\nTiga 24 x 7\n"]);
+
+        $this->get('/')->assertInertia(fn ($p) => $p
+            ->where('overview', 'Baru')
+            ->where('scope', ['Satu', 'Dua', 'Tiga 24 x 7']));
+    }
+
+    public function test_menu_is_shown_by_default_and_can_be_hidden(): void
+    {
+        $this->get('/jadwal')->assertInertia(fn ($p) => $p
+            ->where('menu', ['packages' => true, 'timeline' => true, 'market_sounding' => true, 'login' => true]));
+
+        Setting::current()->update(['show_timeline' => false, 'show_login' => false, 'hero_title' => 'Judul baru']);
+
+        $this->get('/')->assertInertia(fn ($p) => $p
+            ->where('heroTitle', 'Judul baru')
+            ->where('menu', ['packages' => true, 'timeline' => false, 'market_sounding' => true, 'login' => false]));
+    }
+
+    public function test_hidden_pages_cannot_be_opened(): void
+    {
+        Setting::current()->update(['show_packages' => false, 'show_timeline' => false, 'show_market_sounding' => false, 'show_login' => false]);
+        TimelineItem::create(['title' => 'Nanti', 'start_date' => now()->addWeek(), 'url' => 'https://example.test']);
+
+        foreach (['/paket', '/paket/paket-1', '/jadwal', '/market-sounding', '/masuk', '/masuk/abc'] as $url) {
+            $this->get($url)->assertNotFound();
+        }
+        $this->post('/market-sounding')->assertNotFound();
+        $this->post('/masuk', ['email' => 'a@b.test'])->assertNotFound();
+
+        $this->get('/')->assertOk()->assertInertia(fn ($p) => $p->has('packages', 0)->has('items', 0)->where('closesAt', ''));
+    }
+
+    public function test_hiding_one_page_leaves_the_others_open(): void
+    {
+        Setting::current()->update(['show_timeline' => false]);
+
+        $this->get('/jadwal')->assertNotFound();
+        $this->get('/paket/paket-1')->assertOk();
+        $this->get('/masuk')->assertOk();
+        $this->get('/market-sounding')->assertRedirect('/masuk');
+    }
+
+    public function test_home_notice_shows_default_text_until_edited(): void
+    {
+        $default = fn (string $text) => str_contains($text, 'media informasi resmi') && str_contains($text, "\n\nUntuk informasi");
+        $this->get('/')->assertInertia(fn ($p) => $p->where('notice', $default));
+
+        Setting::current()->update(['notice' => 'Catatan baru']);
+        $this->get('/')->assertInertia(fn ($p) => $p->where('notice', 'Catatan baru'));
+
+        Setting::current()->update(['notice' => null]);
+        $this->get('/')->assertInertia(fn ($p) => $p->where('notice', $default));
+    }
+
+    public function test_every_page_carries_the_contact_details(): void
+    {
+        Setting::current()->update(['contact_address' => 'Jalan Contoh 1', 'contact_phone' => '000', 'contact_email' => 'a@b.test', 'contact_website' => 'https://example.test']);
+
+        $this->get('/jadwal')->assertInertia(fn ($p) => $p
+            ->where('contact', ['address' => 'Jalan Contoh 1', 'phone' => '000', 'email' => 'a@b.test', 'website' => 'https://example.test']));
+    }
+
+    public function test_each_package_shows_its_own_specifications_in_order(): void
+    {
+        $specs = [['label' => 'Jenis Layanan', 'value' => 'A'], ['label' => 'Bandwidth', 'value' => '1Gbps']];
+        Package::where('slug', 'paket-2')->first()->update(['specs' => $specs]);
+        Package::where('slug', 'paket-1')->first()->update(['specs' => null]);
+
+        $this->get('/paket/paket-2')->assertInertia(fn ($p) => $p->where('package.specs', $specs));
+        $this->get('/paket/paket-1')->assertInertia(fn ($p) => $p->where('package.specs', []));
+    }
 }

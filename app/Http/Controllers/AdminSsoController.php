@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Admin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
 
@@ -45,6 +46,19 @@ class AdminSsoController extends Controller
             ? ($payload['resource_access'][$client]['roles'] ?? [])
             : ($payload['realm_access']['roles'] ?? []);
 
-        return in_array(config('services.keycloak.admin_role'), $roles, true);
+        $allowed = in_array(config('services.keycloak.admin_role'), $roles, true);
+
+        if (! $allowed) {
+            // Role names only, never the token: shows why Keycloak's mapping did not match.
+            Log::warning('Admin sign-in refused: role not in token', [
+                'user' => $payload['preferred_username'] ?? null,
+                'expected_role' => config('services.keycloak.admin_role'),
+                'expected_client' => $client,
+                'realm_roles' => $payload['realm_access']['roles'] ?? [],
+                'client_roles' => array_map(fn (array $access): array => $access['roles'] ?? [], $payload['resource_access'] ?? []),
+            ]);
+        }
+
+        return $allowed;
     }
 }

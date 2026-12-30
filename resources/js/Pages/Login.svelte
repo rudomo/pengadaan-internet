@@ -10,9 +10,12 @@
 </script>
 
 <Site title="Masuk peserta">
-    <div class="bg-ink px-4 py-10">
-        <form onsubmit={submit} class="mx-auto max-w-sm rounded-xl bg-cream p-6">
-            <h1 class="text-3xl font-bold">Masuk tanpa kata sandi</h1>
+    <div class="border-b-6 border-reog-red bg-ink text-cream">
+        <h1 class="mx-auto max-w-5xl px-4 py-8 text-4xl font-bold">Masuk ke Aplikasi</h1>
+    </div>
+    <div class="px-4 py-10">
+        <form onsubmit={submit} class="mx-auto max-w-sm rounded-xl bg-white p-6">
+            <h2 class="text-2xl font-bold">Masuk dengan email</h2>
             <p class="my-3">Kami kirim tautan masuk ke email Anda.</p>
             <label for="email">Email</label>
             <input id="email" type="email" required autocomplete="email" class="field" bind:value={form.email}
