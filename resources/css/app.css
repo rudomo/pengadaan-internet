@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@source '../**/*.svelte';
+
+@theme {
+    --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+    --color-ink: #120a0a;
+    --color-reog-red: #e5231b;
+    --color-gold: #f2b705;
+    --color-cream: #fff4e0;
+    --color-done: #0e8f6e;
+}
+
+@layer base {
+    :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+}
+
+@layer components {
+    .btn { @apply inline-block rounded-full bg-reog-red px-5 py-2.5 font-bold text-white cursor-pointer; }
+    .btn-outline { @apply inline-block rounded-full border border-ink px-5 py-2.5 cursor-pointer; }
+    .field { @apply mt-1 mb-1 block w-full rounded-lg border border-[#8a7350] bg-white px-3 py-2; }
+    .card { @apply rounded-xl bg-white p-4; }
+}
