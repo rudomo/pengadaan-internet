@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminSsoController;
+use App\Http\Controllers\MagicLinkController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,3 +12,9 @@ Route::get('/jadwal', [PageController::class, 'timeline'])->name('timeline');
 
 Route::get('/admin/sso', [AdminSsoController::class, 'redirect'])->name('admin.sso');
 Route::get('/admin/sso/callback', [AdminSsoController::class, 'callback'])->name('admin.callback');
+
+Route::get('/masuk', [MagicLinkController::class, 'create'])->name('login');
+Route::post('/masuk', [MagicLinkController::class, 'send'])->name('login.send');
+Route::get('/masuk/{token}', [MagicLinkController::class, 'confirm'])->name('login.confirm');
+Route::post('/masuk/{token}', [MagicLinkController::class, 'consume'])->name('login.consume');
+Route::post('/keluar', [MagicLinkController::class, 'logout'])->name('logout');
