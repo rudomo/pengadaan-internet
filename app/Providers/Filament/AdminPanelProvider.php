@@ -51,8 +51,9 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
             ])
+            // Persistent: Livewire actions must be authenticated too, not only page loads.
             ->authMiddleware([
                 AdminAuthenticate::class,
-            ]);
+            ], isPersistent: true);
     }
 }

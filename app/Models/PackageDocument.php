@@ -18,5 +18,13 @@ class PackageDocument extends Model
                 $document->size = Storage::disk('public')->size($document->path);
             }
         });
+
+        // These files are public by URL, so a withdrawn or replaced one must not stay behind.
+        static::updated(function (self $document) {
+            if ($document->wasChanged('path')) {
+                Storage::disk('public')->delete($document->getOriginal('path'));
+            }
+        });
+        static::deleted(fn (self $document) => Storage::disk('public')->delete($document->path));
     }
 }

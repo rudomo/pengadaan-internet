@@ -12,7 +12,8 @@
 }
 
 @layer base {
-    :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+    /* Two rings, so one of them contrasts on both the dark and the light areas. */
+    :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; box-shadow: 0 0 0 7px var(--color-gold); }
 }
 
 @layer components {

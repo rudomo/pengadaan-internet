@@ -1,5 +1,5 @@
 <script>
-    import { useForm } from '@inertiajs/svelte';
+    import { router, useForm } from '@inertiajs/svelte';
     import { size } from '../format';
     import Site from '../Layouts/Site.svelte';
 
@@ -10,6 +10,7 @@
     const form = useForm({ company_name: '', contact_name: '', phone: '', package_id: '', file: null, declaration: false });
     let step = $state(0);
     let fileError = $state('');
+    let sendError = $state('');
     const paket = $derived(packages.find((p) => p.id === form.package_id));
 
     const next = (e) => {
@@ -27,7 +28,18 @@
     };
     const send = (e) => {
         e.preventDefault();
+        sendError = '';
         form.post('/market-sounding', {
+            // Without this Inertia shows the server's error page in a dialog over the form.
+            onHttpException: ({ status }) => {
+                sendError = {
+                    403: 'Market sounding sudah ditutup. Dokumen tidak terkirim.',
+                    413: 'Berkas terlalu besar (maksimal 10 MB).',
+                    429: 'Terlalu banyak percobaan. Coba lagi nanti.',
+                }[status] ?? 'Dokumen belum terkirim. Coba lagi, atau hubungi Dinas Kominfo.';
+                if (status === 403) router.reload();
+                return false;
+            },
             onSuccess: () => { form.reset(); step = 0; },
             onError: (errors) => {
                 if (fields.some(([name]) => errors[name])) step = 0;
@@ -118,6 +130,8 @@
                 {/if}
             </section>
         {/if}
+
+        <p role="alert" class={sendError ? 'border-l-4 border-reog-red bg-white px-4 py-3 font-bold' : ''}>{sendError}</p>
 
         {#if mine.length}
             <section>
