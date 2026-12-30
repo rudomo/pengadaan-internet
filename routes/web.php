@@ -21,4 +21,5 @@ Route::post('/masuk/{token}', [MagicLinkController::class, 'consume'])->name('lo
 Route::post('/keluar', [MagicLinkController::class, 'logout'])->name('logout');
 
 Route::get('/market-sounding', [SubmissionController::class, 'create'])->middleware('auth:participant')->name('submissions.create');
+Route::post('/market-sounding', [SubmissionController::class, 'store'])->middleware(['auth:participant', 'throttle:20,60'])->name('submissions.store');
 Route::get('/market-sounding/{submission}/file', [SubmissionController::class, 'file'])->middleware('auth:participant,admin')->name('submissions.file');
